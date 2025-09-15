@@ -1,0 +1,95 @@
+# # KService Docker Image Build Workflow
+# #
+# # This workflow handles Docker image building for KServices:
+# # - On pull requests: Only builds the image to verify it builds successfully.
+# # - On merge to main: Builds and pushes the image to the image registry in NOVA.
+# #
+# # 📝 ADDING NEW SERVICES:
+# # For each new service you create with `flux_pipelines service create`, manually copy 
+# # the matrix entry pattern below to add your service to both jobs:
+# #
+# # In both "build-kservice-images" and "push-kservice-images" jobs, add:
+# #   - name: "your-new-service-name"
+# #     dockerfile: "services/your-new-service-name/Dockerfile"
+# #
+# # Example: If you create a service called "my-model", add this to both service matrices:
+# #   - name: "my-model"
+# #     dockerfile: "services/my-model/Dockerfile"
+# #
+
+
+# Remove this dummy job when you add your first service
+on:
+    workflow_dispatch:
+
+jobs:
+    disabled:
+        if: false  # This job will never run
+        runs-on: ubuntu-latest
+        steps:
+        - name: This workflow is disabled
+          run: echo "This is a placeholder workflow that is disabled by default"
+
+# name: Build and Push KService Docker images
+
+# on:
+#   workflow_dispatch:
+#   pull_request:
+#   push:
+
+# jobs:
+#   build-kservice-images:
+#     if: github.event_name == 'pull_request'
+#     name: Build KService Images (to check if images actually build)
+#     strategy:
+#       matrix:
+#         service:
+#           # Add your services here manually after creating them with flux_pipelines service create
+#           # Copy the pattern below for each service:
+#           # - name: "my-service"
+#           #   dockerfile: "services/my-service/Dockerfile"
+#     permissions:
+#       actions: read
+#       id-token: write
+#       contents: write
+#     uses: PhysicsXLtd/github-workflows/.github/workflows/docker-build-push.yaml@v0.7.9
+#     secrets: inherit
+#     with:
+#       image-name: ${{ matrix.service.name }}
+#       image-tag: "latest"
+#       build-context: .
+#       dockerfile: ${{ matrix.service.dockerfile }}
+#       aws-account-id: "585768152950" # NOVA
+#       aws-region: eu-west-2
+#       aws-role: "github-actions"
+#       runs-on: "['self-hosted', 'rockylinux-8']"
+#       security-scan: false
+
+#   push-kservice-images:
+#     if: github.event_name == 'push' || github.event_name == 'workflow_dispatch'
+#     name: Build and Push KService Images to Image registry
+#     strategy:
+#       matrix:
+#         service:
+#           # Add your services here manually after creating them with flux_pipelines service create
+#           # Copy the pattern below for each service:
+#           # - name: "my-service"
+#           #   dockerfile: "services/my-service/Dockerfile"
+#     permissions:
+#       actions: read
+#       id-token: write
+#       contents: write
+#     uses: PhysicsXLtd/github-workflows/.github/workflows/docker-build-push.yaml@v0.7.9
+#     secrets: inherit
+#     with:
+#       image-name: ${{ matrix.service.name }}
+#       image-tag: "latest"
+#       build-context: .
+#       dockerfile: ${{ matrix.service.dockerfile }}
+#       aws-account-id: "585768152950" # NOVA
+#       aws-region: eu-west-2
+#       aws-role: "github-actions"
+#       runs-on: "['self-hosted', 'rockylinux-8']"
+#       security-scan: false
+#       push: true
+

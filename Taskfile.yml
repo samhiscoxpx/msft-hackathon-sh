@@ -1,0 +1,60 @@
+# https://taskfile.dev
+
+version: "3"
+
+tasks:
+  install:uv:
+    desc: Install **uv** package manager
+    status:
+      - command -v uv >/dev/null 2>&1
+    cmds:
+      - curl -LsSf https://astral.sh/uv/install.sh | sh
+
+  update:uv:
+    desc: Update **uv** to the latest release (if self-update is available)
+    deps: [install:uv]
+    ignore_error: true
+    cmds:
+      - uv self update
+
+  setup:uv:
+    desc: Ensure **uv** is installed and up‑to‑date
+    deps: [install:uv, update:uv]
+
+  setup:all:
+    aliases: [setup]
+    desc: Set-up the repository to begin using the template
+    cmds:
+      - task: setup:uv
+
+  install:default:
+    aliases: [install]
+    desc: Install kubeflow_pipelines python package without dev dependencies
+    preconditions:
+      - sh: test -f ~/.netrc
+        msg: ~/.netrc doesn't exist - use `flux_pipelines auth setup` before running this command.
+    cmds:
+      - uv sync
+
+  clean:
+    desc: Clean the repository
+    vars:
+      FILES:
+        - .cache
+        - .pytest_cache
+        - .mypy_cache
+        - .ruff_cache
+        - htmlcov
+        - .tox
+        - .coverage
+        - coverage.xml
+        - build
+        - dist
+        - "*.egg-info"
+        - "*.pyc"
+        - "*.log"
+        - __pycache__
+    cmds:
+      - for:
+          var: FILES
+        cmd: find . -name {{.ITEM}} -not -path '*/.venv/*' -prune -exec rm -rf {} \;
